@@ -1,0 +1,16 @@
+<div>
+    <h5>{{ tool.title }}</h5>
+    <p>{{ tool.description_tool }}</p>
+    {% if tool.book %}
+        <h6>{{ tool.book }}</h6>
+        <p>{{ tool.description_book }}</p>
+        <a href="{{ tool.link_book }}" target="_blank" class="btn btn-outline-dark">
+            <i class="bi bi-cart"></i> Buy Book
+        </a>
+    {% endif %}
+    {% if tool.video_link %}
+        <a href="{{ tool.video_link }}" target="_blank" class="btn btn-outline-dark">
+            <i class="bi bi-file-play-fill"></i> Watch Video
+        </a>
+    {% endif %}
+</div>

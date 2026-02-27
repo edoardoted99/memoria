@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memoria - Morning Update</title>
+    <style>
+        /* Basic reset for margin and padding */
+        body,
+        table,
+        td,
+        div,
+        h1,
+        p {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .greeting {
+            font-size: 18px;
+            color: #555;
+        }
+
+        .list-group-item {
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .list-group-item h5 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+        }
+
+        .list-group-item small {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .list-group-item p {
+            margin: 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body style="background-color: #f8f9fa; font-family: Arial, sans-serif;">
+    <table role="presentation" class="container">
+        <tr>
+            <td>
+                <!-- Morning Greeting -->
+                <h1 style="color: #333; font-size: 24px; margin-bottom: 10px;">Good Morning, {{ user_name }}!</h1>
+                <p class="greeting" style="font-size: 18px; color: #555; margin-bottom: 20px;">Here's a personalized
+                    update to help you plan your day effectively:</p>
+
+                <!-- Tasks for Today Section -->
+                <div style="margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; color: #333; margin-bottom: 10px;">Tasks for Today:</h2>
+                    {% for task in tasks_today %}
+                    <div class="list-group-item">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h5>{{ task.title }}</h5>
+                            <small>{{ task.due_date }}</small>
+                        </div>
+                        <p>{{ task.notes }}</p>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item">
+                        No tasks for today.
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Past Tasks List Section -->
+                <div style="margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; color: #333; margin-bottom: 10px;">Past Tasks:</h2>
+                    {% for task in past_tasks %}
+                    <div class="list-group-item">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h5>{{ task.title }}</h5>
+                            <small>{{ task.due_date }}</small>
+                        </div>
+                        <p>{{ task.notes }}</p>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item">
+                        No past tasks.
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Contacts to Call Section -->
+                <div style="margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; color: #333; margin-bottom: 10px;">Contacts to Call:</h2>
+                    {% for contact in contacts_summary.splitlines %}
+                    <div class="list-group-item">
+                        {{ contact }}
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item">
+                        No contacts to call.
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Footer -->
+                <div class="footer" style="text-align: center; margin-top: 20px; color: #999; font-size: 12px;">
+                    &copy; {{ current_year }} Memoria - Semanticaconsulting.it. All rights reserved.
+                </div>
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

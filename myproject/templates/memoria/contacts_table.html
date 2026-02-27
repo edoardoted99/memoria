@@ -1,0 +1,473 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+{% block title %}Memoria - Contacts{% endblock %}
+{% block style %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+    #loadingOverlay {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    #loadingSpinner {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 30px;
+        color: white;
+    }
+
+    .min-width-0 {
+        min-width: 0;
+    }
+
+    .form-check-input {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--accent-primary, #6f42c1);
+        border-color: var(--accent-primary, #6f42c1);
+    }
+
+    .btn-outline-dark {
+        color: #e0e0e0;
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-outline-dark:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .dropdown-menu-dark {
+        background-color: var(--card-bg, #1E293B);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dropdown-item:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .list-group-item {
+        background-color: transparent;
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="container-fluid mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h2 class="mb-0">My Contacts</h2>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-light glass-button" data-bs-toggle="modal" data-bs-target="#addContactModal">
+                <i class="bi bi-person-plus-fill"></i> Add Contact
+            </button>
+            <a href="{% url 'google-update_contacts' %}" id="update_href" class="btn btn-outline-light glass-button">
+                <i class="bi bi-arrow-repeat"></i> Sync Google
+            </a>
+        </div>
+    </div>
+</div>
+
+<div id="loadingOverlay">
+    <div id="loadingSpinner">Updating contacts. This may take a few moments...</div>
+</div>
+
+<!-- Birthday Reminder Section -->
+{% if contacts_birthday %}
+<div class="container-fluid mb-4">
+    <h5 class="mb-3"><i class="bi bi-cake2-fill" style="color: var(--accent-primary);"></i> Happy Birthday!</h5>
+    <div class="row">
+        {% for contact in contacts_birthday %}
+        <div class="col-md-4 mb-3">
+            <div class="card glass-card">
+                <div class="card-body d-flex align-items-center">
+                    {% if contact.photo_url %}
+                    <img src="{{ contact.photo_url }}" class="rounded-circle me-3" alt="{{ contact.display_name }}"
+                        style="width: 50px; height: 50px; object-fit: cover; filter: grayscale(100%);">
+                    {% endif %}
+                    <div>
+                        <h6 class="mb-1">{{ contact.display_name }}</h6>
+                        <div class="d-flex gap-1">
+                            {% if contact.primary_email %}
+                            <a href="mailto:{{ contact.primary_email }}" class="btn btn-outline-dark btn-sm">
+                                <i class="bi bi-envelope"></i>
+                            </a>
+                            {% endif %}
+                            {% if contact.primary_phone %}
+                            <a href="https://api.whatsapp.com/send?phone={{ contact.primary_phone|regex_replace:'[^0-9]' }}"
+                                target="_blank" class="btn btn-outline-dark btn-sm">
+                                <i class="bi bi-whatsapp"></i>
+                            </a>
+                            <a href="tel:{{ contact.primary_phone }}" class="btn btn-outline-dark btn-sm">
+                                <i class="bi bi-telephone"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Contacts Card Grid -->
+<div class="container-fluid">
+{% if contacts %}
+<div class="row">
+    {% for contact in contacts %}
+    <div class="col-12 col-sm-6 col-lg-4 col-xl-3 mb-4">
+        <div class="card glass-card h-100">
+            <div class="card-body d-flex flex-column">
+                <!-- Top: Photo + Name + Unfollow -->
+                <div class="d-flex align-items-center mb-3">
+                    <a href="{% url 'memoria-contact-detail' resource_name=contact.resource_name %}">
+                        {% if contact.photo_url %}
+                        <img src="{{ contact.photo_url }}" class="rounded-circle me-3"
+                             alt="{{ contact.display_name }}"
+                             style="width: 50px; height: 50px; object-fit: cover; filter: grayscale(100%);">
+                        {% else %}
+                        <div class="rounded-circle me-3 d-flex align-items-center justify-content-center"
+                             style="width: 50px; height: 50px; background: var(--accent-primary); color: white; font-weight: 600; font-size: 1.2rem;">
+                            {{ contact.display_name|first }}
+                        </div>
+                        {% endif %}
+                    </a>
+                    <div class="flex-grow-1 min-width-0">
+                        <a href="{% url 'memoria-contact-detail' resource_name=contact.resource_name %}"
+                           class="text-white text-decoration-none">
+                            <h6 class="mb-0 text-truncate">{{ contact.display_name }}</h6>
+                        </a>
+                        {% if contact.organization_name %}
+                        <small class="text-muted">{{ contact.organization_name }}</small>
+                        {% endif %}
+                    </div>
+                    <a href="https://contacts.google.com/person/{{ contact.resource_name }}" target="_blank"
+                       class="btn btn-link p-0 me-1" style="color: rgba(255,255,255,0.5);" title="Edit on Google Contacts">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-link p-0" style="color: rgba(255,255,255,0.5);" data-bs-toggle="dropdown">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                            <li>
+                                <a href="{% url 'memoria-contact-detail' resource_name=contact.resource_name %}" class="dropdown-item">
+                                    <i class="bi bi-eye"></i> Details
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://contacts.google.com/person/{{ contact.resource_name }}" target="_blank" class="dropdown-item">
+                                    <i class="bi bi-google"></i> Google Contacts
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{% url 'memoria-follow' resource_name=contact.resource_name %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-person-dash"></i> Unfollow
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Birthday icon + Last Interaction -->
+                <div class="d-flex align-items-center mb-2">
+                    {% if contact.has_birthday %}
+                    <i class="bi bi-cake2-fill me-2" style="color: var(--accent-primary);"></i>
+                    {% else %}
+                    <i class="bi bi-cake2 me-2" style="color: var(--text-muted);"></i>
+                    {% endif %}
+                    <span class="small" style="color: var(--text-muted);">
+                        {% if contact.last_interaction_days is not None %}
+                            {% if contact.last_interaction_days == 0 %}
+                                Last interaction: <strong class="text-white">today</strong>
+                            {% elif contact.last_interaction_days == 1 %}
+                                Last interaction: <strong class="text-white">yesterday</strong>
+                            {% else %}
+                                Last interaction: <strong class="text-white">{{ contact.last_interaction_days }} days ago</strong>
+                            {% endif %}
+                        {% else %}
+                            No interactions yet
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!-- Last log snippet -->
+                {% if contact.last_log %}
+                <p class="small mb-2" style="color: var(--text-muted);">
+                    <i class="bi bi-chat-left-text me-1"></i>
+                    <span class="text-white text-truncate d-inline-block" style="max-width: 200px; vertical-align: bottom;">{{ contact.last_log.notes|truncatewords:8 }}</span>
+                </p>
+                {% endif %}
+
+                <!-- Pending tasks badge -->
+                {% if contact.pending_tasks_count %}
+                <p class="small mb-2">
+                    <span class="badge" style="background-color: var(--accent-primary);">
+                        <i class="bi bi-check-square"></i> {{ contact.pending_tasks_count }} pending task{{ contact.pending_tasks_count|pluralize }}
+                    </span>
+                </p>
+                {% endif %}
+
+                <!-- Remind toggle -->
+                <div class="mb-2">
+                    <form action="{% url 'memoria-remind_toggle' resource_name=contact.resource_name %}" method="POST"
+                          class="d-inline">
+                        {% csrf_token %}
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch"
+                                   id="remind-{{ contact.resource_name }}"
+                                   onchange="this.form.submit()"
+                                   {% if contact.remind %} checked {% endif %}>
+                            <label class="form-check-label small" for="remind-{{ contact.resource_name }}">
+                                <i class="bi bi-bell"></i> Remind me
+                            </label>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Progress bar (only if remind=True) -->
+                {% if contact.remind %}
+                <div class="progress mb-3" style="height: 6px; background-color: var(--glass-border, rgba(255,255,255,0.1));">
+                    <div class="progress-bar" role="progressbar"
+                         style="width: {{ contact.progress_remind_length }}%;
+                                background-color: {% if contact.progress_remind_perc == 100 %}var(--accent-primary){% else %}rgba(255,255,255,0.2){% endif %};"
+                         aria-valuenow="{{ contact.progress_remind_perc }}" aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="mt-auto d-flex flex-wrap gap-1">
+                    <button type="button" class="btn btn-outline-dark btn-sm open-modal-btn"
+                            data-contact-resource-name="{{ contact.resource_name }}"
+                            data-bs-toggle="modal" data-bs-target="#addLogModal">
+                        <i class="bi bi-pencil-fill"></i> Log
+                    </button>
+                    <button type="button" class="btn btn-outline-dark btn-sm open-modal-btn"
+                            data-contact-resource-name="{{ contact.resource_name }}"
+                            data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                        <i class="bi bi-check-square"></i> Task
+                    </button>
+                    {% if contact.primary_phone %}
+                    <a href="https://api.whatsapp.com/send?phone={{ contact.primary_phone|regex_replace:'[^0-9]' }}"
+                       target="_blank" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-whatsapp"></i>
+                    </a>
+                    <a href="tel:{{ contact.primary_phone }}" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-telephone"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-people" style="font-size: 3rem; color: var(--text-muted);"></i>
+    <p class="text-muted mt-3">You are not following any contacts yet.</p>
+    <button class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#addContactModal">
+        <i class="bi bi-person-plus-fill"></i> Add your first contact
+    </button>
+</div>
+{% endif %}
+</div>
+
+<!-- Log Modal -->
+<div class="modal fade" id="addLogModal" tabindex="-1" aria-labelledby="addLogModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addLogModalLabel">Add Log</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{% url 'memoria-contacts_table' %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="contact_resource_name" id="contact_resource_name">
+                    <div class="mb-3">
+                        <label for="id_notes" class="form-label">Notes</label>
+                        {{ log_form.notes }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_date" class="form-label">Date</label>
+                        {{ log_form.date }}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-outline-dark">Save Log</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1" aria-labelledby="addTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addTaskModalLabel">Add Task</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{% url 'google-create_task' %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="contact" id="contact">
+                    <input type="hidden" name="redirect_url" value="{{ request.path }}">
+                    <div class="mb-3">
+                        {{ task_form.title.label_tag }}
+                        {{ task_form.title }}
+                    </div>
+                    <div class="mb-3">
+                        {{ task_form.due.label_tag }}
+                        {{ task_form.due }}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-outline-dark">Create Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Contact Modal -->
+<div class="modal fade" id="addContactModal" tabindex="-1" aria-labelledby="addContactModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addContactModalLabel">Add Contact</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <input type="text" id="addContactSearch" class="form-control"
+                           placeholder="Search your Google Contacts..." autocomplete="off">
+                </div>
+                <div id="addContactResults">
+                    <p class="text-muted text-center">Type at least 2 characters to search</p>
+                </div>
+                <div id="noContactsMessage" class="text-center py-3" style="display:none;">
+                    <p class="text-muted">No contacts synced yet.</p>
+                    <a href="{% url 'google-update_contacts' %}" class="btn btn-outline-light">
+                        <i class="bi bi-arrow-repeat"></i> Sync from Google
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block script %}
+<script>
+    // Loading overlay for sync
+    document.getElementById('update_href').addEventListener('click', function (event) {
+        document.getElementById('loadingOverlay').style.display = 'block';
+    });
+
+    // Populate hidden fields when modal buttons are clicked
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('.open-modal-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                var contactResourceName = this.getAttribute('data-contact-resource-name');
+                if (contactResourceName) {
+                    var modalTarget = this.getAttribute('data-bs-target');
+                    if (modalTarget === '#addLogModal') {
+                        document.querySelector('#addLogModal #contact_resource_name').value = contactResourceName;
+                    } else if (modalTarget === '#addTaskModal') {
+                        document.querySelector('#addTaskModal #contact').value = contactResourceName;
+                    }
+                }
+            });
+        });
+
+        // Add Contact search functionality
+        let searchTimeout;
+        const searchInput = document.getElementById('addContactSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                const query = this.value.trim();
+                const resultsDiv = document.getElementById('addContactResults');
+                const noContactsMsg = document.getElementById('noContactsMessage');
+
+                if (query.length < 2) {
+                    resultsDiv.innerHTML = '<p class="text-muted text-center">Type at least 2 characters to search</p>';
+                    noContactsMsg.style.display = 'none';
+                    return;
+                }
+
+                searchTimeout = setTimeout(() => {
+                    fetch(`{% url 'memoria-search_contacts' %}?q=${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (!data.has_contacts) {
+                                resultsDiv.innerHTML = '';
+                                noContactsMsg.style.display = 'block';
+                                return;
+                            }
+                            noContactsMsg.style.display = 'none';
+
+                            if (data.contacts.length === 0) {
+                                resultsDiv.innerHTML = '<p class="text-muted text-center">No contacts found</p>';
+                                return;
+                            }
+
+                            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                            let html = '<div class="list-group">';
+                            data.contacts.forEach(contact => {
+                                const photoHtml = contact.photo_url
+                                    ? `<img src="${contact.photo_url}" class="rounded-circle me-2" width="36" height="36" style="object-fit:cover; filter:grayscale(100%);">`
+                                    : `<div class="rounded-circle me-2 d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:var(--accent-primary);color:white;font-size:0.9rem;">${contact.display_name.charAt(0)}</div>`;
+
+                                html += `
+                                    <div class="list-group-item d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center">
+                                            ${photoHtml}
+                                            <div>
+                                                <div class="text-white">${contact.display_name}</div>
+                                                ${contact.organization_name ? `<small class="text-muted">${contact.organization_name}</small>` : ''}
+                                            </div>
+                                        </div>
+                                        <form action="/follow/${contact.resource_name}" method="POST" class="d-inline">
+                                            <input type="hidden" name="csrfmiddlewaretoken" value="${csrfToken}">
+                                            <button type="submit" class="btn btn-sm btn-outline-light">
+                                                <i class="bi bi-plus-lg"></i> Add
+                                            </button>
+                                        </form>
+                                    </div>`;
+                            });
+                            html += '</div>';
+                            resultsDiv.innerHTML = html;
+                        });
+                }, 300);
+            });
+        }
+    });
+</script>
+{% endblock %}

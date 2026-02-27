@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Tools{% endblock %}
+
+{% block style %}
+<style>
+  .form-check-input:checked {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+  }
+
+  .book-img {
+    width: 100%;
+    max-width: 200px;
+    /* Fissare una larghezza massima per le immagini */
+    filter: grayscale(100%);
+    /* Filtro bianco e nero */
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .card-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+</style>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.7.2/font/bootstrap-icons.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1>Tool List</h1>
+  <div class="row">
+    <div class="col-md-12">
+      {% for tool, status in tool_statuses %}
+      <div class="card mb-3 glass-card">
+        <div class="row g-0">
+          <div class="col-md-4 d-flex align-items-center justify-content-center">
+            {% if tool.image_book_url %}
+            <img src="{{ tool.image_book_url }}" class="img-fluid rounded-start book-img" alt="{{ tool.book }}">
+            {% else %}
+            <img src="https://via.placeholder.com/150" class="img-fluid rounded-start book-img"
+              alt="No Image Available">
+            {% endif %}
+          </div>
+          <div class="col-md-8">
+            <div class="card-body card-content">
+              <h5 class="card-title">{{ tool.title }}</h5>
+              <p class="card-text">{{ tool.description_tool }}</p>
+              <h6 class="card-title">{{ tool.book }}</h6>
+              <p class="text-muted">{{ tool.description_book }}</p>
+              <div class="btn-group">
+                <a href="{{ tool.link_book }}" target="_blank" class="btn btn-outline-dark">
+                  <i class="bi bi-cart"></i> Buy Book
+                </a>
+                <a href="{{ tool.video_link }}" target="_blank" class="btn btn-outline-dark">
+                  <i class="bi bi-file-play-fill"></i> Watch Video
+                </a>
+              </div>
+              <form method="get" action="{% url 'memoria-tool_status' tool.id %}" class="mt-3">
+                {% csrf_token %}
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="switch{{ tool.id }}" name="status"
+                    {% if status %}checked{% endif %} onchange="this.form.submit()">
+                  <label class="form-check-label" for="switch{{ tool.id }}">{{ status|yesno:"Active,Inactive" }}</label>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

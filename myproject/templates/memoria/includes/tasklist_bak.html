@@ -1,0 +1,101 @@
+<div class="col-md-4">
+    <div class="accordion mt-4" id="tasksAccordionFrm{{ obj.tasklist_id }}">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingTasksFrm{{ obj.tasklist_id }}">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTasksFrm{{ obj.tasklist_id }}" aria-expanded="true" aria-controls="collapseTasksFrm{{ obj.tasklist_id }}">
+                    <h6>{{ obj.tasklist_title }} {% if obj.tasks %} ({{ obj.tasks|length }}) {% else %} (0) {% endif %}</h6>
+                </button>
+            </h2>
+            <div id="collapseTasksFrm{{ obj.tasklist_id }}" class="accordion-collapse collapse show" aria-labelledby="headingTasksFrm{{ obj.tasklist_id }}" data-bs-parent="#tasksAccordionFrm{{ obj.tasklist_id }}">
+                <div class="accordion-body">
+                    {% if obj.tasks %}
+                    <div class="row">
+                        <div class="list-group">
+                            {% for task in obj.tasks %}
+                            <!-- Task List Group Item -->
+                            <div class="list-group-item list-group-item-action py-2 px-3 
+    {% if task.is_late %}
+        text-white" style="background-color: purple;"
+    {% elif task.is_to_do_today %}
+        text-white" style="background-color: purple;"
+    {% else %}
+        "
+    {% endif %}
+    data-bs-toggle="collapse" href="#taskCollapseFrm{{ forloop.counter }}{{ obj.tasklist_id }}" role="button" aria-expanded="false" aria-controls="taskCollapseFrm{{ forloop.counter }}{{ obj.tasklist_id }}">
+                                <!-- Task Title and Due Date on a single line -->
+                                <div class="d-flex w-100 align-items-center justify-content-between">
+                                    <div>
+                                        <p class="mb-0" style="font-size: 1rem;">{{ task.title }}</p>
+                                    </div>
+                                    {% if task.due %}
+                                    <small class="text-muted">
+                                        <i class="bi bi-bell"></i> {{ task.due|date:"M. d, Y" }}
+                                    </small>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Collapsible content -->
+                            <div class="collapse" id="taskCollapseFrm{{ forloop.counter }}{{ obj.tasklist_id }}">
+                                <div class="list-group-item py-2 px-3">
+                                    <!-- Task Description -->
+                                    <small class="text-muted">{{ task.notes }}</small>
+
+                                    <!-- Task Contact Info -->
+                                    {% if task.contact %}
+                                    <div class="d-flex align-items-center mt-2">
+                                        <img src="{{ task.contact.photo_url }}" class="rounded-circle me-2" alt="{{ task.contact.display_name }}" width="24" height="24" style="filter: grayscale(100%);">
+                                        <small>{{ task.contact.display_name }}</small>
+                                    </div>
+                                    {% endif %}
+
+                                    <!-- Action Buttons -->
+                                    <div class="d-flex justify-content-end mt-2">
+                                        <a href="https://calendar.google.com/calendar/u/0/r/tasks" class="btn btn-outline-secondary btn-sm me-1 p-1" target="_blank" style="font-size: 0.75rem;">
+                                            Edit <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <a href="{% url 'google-delete_task' task_id=task.id %}" class="btn btn-outline-dark btn-sm p-1" style="font-size: 0.75rem;">Done <i class="bi bi-check-lg"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Well done! You have no pending tasks.</p>
+                    {% endif %}
+                    
+                    <!-- Nested Accordion for Task Form -->
+                    <div class="accordion mt-3" id="taskFormAccordion{{ obj.tasklist_id }}">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTaskForm{{ obj.tasklist_id }}">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTaskForm{{ obj.tasklist_id }}" aria-expanded="false" aria-controls="collapseTaskForm{{ obj.tasklist_id }}">
+                                    <center> &nbsp; <i class="bi bi-plus-circle"></i></center> 
+                                </button>
+                            </h2>
+                            <div id="collapseTaskForm{{ obj.tasklist_id }}" class="accordion-collapse collapse" aria-labelledby="headingTaskForm{{ obj.tasklist_id }}" data-bs-parent="#taskFormAccordion{{ obj.tasklist_id }}">
+                                <div class="accordion-body">
+                                    <!-- Form per aggiungere una nuova task -->
+                                    <form method="post" action="{% url 'google-create_task' %}">
+                                        {% csrf_token %}
+                                        <div class="mb-3">
+                                            <label for="taskTitle{{ obj.tasklist_id }}" class="form-label">Task Title</label>
+                                            <input type="text" class="form-control" id="taskTitle{{ obj.tasklist_id }}" name="title" placeholder="Enter task title">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="taskDue{{ obj.tasklist_id }}" class="form-label">Due Date</label>
+                                            <input type="datetime-local" class="form-control" id="taskDue{{ obj.tasklist_id }}" name="due">
+                                        </div>
+                                        <input type="hidden" name="tasklist_id" value="{{ obj.tasklist_id }}">
+                                        <button type="submit" class="btn btn-outline-dark w-100">Add Task</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div> <!-- End Nested Accordion -->
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

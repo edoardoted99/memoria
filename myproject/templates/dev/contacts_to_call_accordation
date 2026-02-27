@@ -1,0 +1,69 @@
+
+        <!-- Column for Contacts Accordion -->
+        <div class="col-md-4">
+            <div class="accordion mt-4" id="contactsAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingContacts">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseContacts" aria-expanded="true" aria-controls="collapseContacts">
+                            Friends to Keep in Touch With {% if contacts %} ({{ contacts|length }}) {% else %} (0) {% endif %}
+                        </button>
+                    </h2>
+                    <div id="collapseContacts" class="accordion-collapse collapse show" aria-labelledby="headingContacts" data-bs-parent="#contactsAccordion">
+                        <div class="accordion-body">
+                            {% if contacts %}
+                                <div class="row">
+                                    {% for contact in contacts %}
+                                        <div class="col-12 mb-3">
+                                            <div class="card border-dark h-100">
+                                                <div class="card-header d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <div class="d-flex align-items-center">
+                                                            <img src="{{ contact.photo_url }}" class="rounded me-2" alt="{{ contact.display_name }}" width="40px" style="filter: grayscale(100%);">
+                                                            <h5 class="mb-0">{{ contact.display_name }}</h5>
+                                                        </div>
+                                                        {% with logs=contact.logs.all|dictsortreversed:"date" %}
+                                                            {% if logs %}
+                                                                <small class="text-muted">Last contacted {{ logs.0.date|timesince }} ago.</small>
+                                                            {% else %}
+                                                                <small class="text-muted">No logs available.</small>
+                                                            {% endif %}
+                                                        {% endwith %}
+                                                    </div>
+                                                    <a href="{% url 'memoria-contact-detail' contact.resource_name %}" class="btn btn-outline-secondary btn-sm">
+                                                        <i class="bi bi-person-circle"></i>
+                                                    </a>
+                                                </div>
+
+                                                <div class="card-body">
+                                                    {% with logs=contact.logs.all|dictsortreversed:"date" %}
+                                                        {% if logs %}
+                                                            <p class="card-text">
+                                                                <strong>Last Log:</strong> {{ logs.0.notes }}<br>
+                                                                <small class="text-muted">on {{ logs.0.date|date:"F j, Y" }}</small>
+                                                            </p>
+                                                        {% else %}
+                                                            <p class="card-text">No logs available</p>
+                                                        {% endif %}
+                                                    {% endwith %}
+                                                </div>
+
+                                                <div class="card-footer d-flex justify-content-end align-items-center">
+                                                    <button type="button" class="btn btn-outline-dark open-modal-btn me-2" data-contact-resource-name="{{ contact.resource_name }}" data-bs-toggle="modal" data-bs-target="#addLogModal">
+                                                        <i class="bi bi-pencil-fill"></i> Log
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-dark open-modal-btn" data-contact-resource-name="{{ contact.resource_name }}" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                                                        <i class="bi bi-check-square"></i> Task
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                            <p class="text-muted">Awesome! You're all caught up with your friends.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>

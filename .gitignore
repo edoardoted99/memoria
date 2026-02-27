@@ -1,0 +1,46 @@
+# Virtual environments
+env/
+
+# Database files
+*.sqlite3
+myproject/db.sqlite3
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# SSL certificates
+*.pem
+*.key
+*.cert
+
+# IDE config
+.vscode/
+.idea/
+.claude/
+
+# Runtime files
+celerybeat-schedule
+myproject/celerybeat-schedule
+
+# Data dumps
+db.json
+myproject/db.json
+
+# Personal notes
+todolist.txt
+notes.txt
+rocco.txt
+
+# Test notebooks
+test.ipynb
+
+# Misc
+myproject/os
+
+env.dev

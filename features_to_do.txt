@@ -1,0 +1,2 @@
+1. introdurre ollama api key
+2. introddure prompt intelligenti
